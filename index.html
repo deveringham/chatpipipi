@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatPiPiPi</title>
+    <style>
+        :root {
+            --bg-color: #212121;
+            --chat-bg: #2f2f2f;
+            --user-msg: #303f9f;
+            --bot-msg: #424242;
+            --text-color: #ececec;
+            --border-color: #424242;
+            --btn-bg: #1976d2;
+            --btn-hover: #1565c0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 800px;
+            background-color: var(--chat-bg);
+            height: 100vh;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+        }
+
+        .header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            letter-spacing: 1px;
+        }
+
+        .chat-box {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 8px;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+
+        .message.user {
+            background-color: var(--user-msg);
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+
+        .message.bot {
+            background-color: var(--bot-msg);
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+
+        .input-area {
+            display: flex;
+            padding: 20px;
+            background-color: var(--bg-color);
+            border-top: 1px solid var(--border-color);
+        }
+
+        #user-input {
+            flex-grow: 1;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--chat-bg);
+            color: var(--text-color);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        #user-input:focus {
+            border-color: var(--btn-bg);
+        }
+
+        #send-btn {
+            background-color: var(--btn-bg);
+            color: white;
+            border: none;
+            padding: 0 20px;
+            margin-left: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+        #send-btn:hover {
+            background-color: var(--btn-hover);
+        }
+
+        .typing-indicator {
+            font-style: italic;
+            color: #aaa;
+            font-size: 0.9rem;
+            align-self: flex-start;
+            display: none;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chat-container">
+        <div class="header">
+            <h1>ChatPiPiPi</h1>
+        </div>
+        
+        <div class="chat-box" id="chat-box">
+            <div class="message bot">Pipi pupi? (How can I help you today?)</div>
+        </div>
+        
+        <div class="typing-indicator" id="typing-indicator">ChatPiPiPi is typing...</div>
+
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="Message ChatPiPiPi..." autocomplete="off" autofocus>
+            <button id="send-btn">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const chatBox = document.getElementById('chat-box');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const typingIndicator = document.getElementById('typing-indicator');
+
+        // The core "AI" model
+        function generatePiPu() {
+            const syllables = ['pi', 'pu'];
+            // Generate a random sentence length between 1 and 12 words
+            const numWords = Math.floor(Math.random() * 12) + 1; 
+            let sentenceArr = [];
+
+            for (let i = 0; i < numWords; i++) {
+                // Generate a random word length between 1 and 4 syllables
+                const numSyllables = Math.floor(Math.random() * 4) + 1;
+                let word = "";
+                
+                for (let j = 0; j < numSyllables; j++) {
+                    const randomSyllable = syllables[Math.floor(Math.random() * syllables.length)];
+                    word += randomSyllable;
+                }
+                sentenceArr.push(word);
+            }
+
+            let sentence = sentenceArr.join(" ");
+            
+            // Capitalize first letter
+            sentence = sentence.charAt(0).toUpperCase() + sentence.slice(1);
+            
+            // Add random punctuation
+            const rand = Math.random();
+            if (rand > 0.8) sentence += "!";
+            else if (rand > 0.6) sentence += "?";
+            else sentence += ".";
+
+            return sentence;
+        }
+
+        function appendMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', sender);
+            messageDiv.textContent = text;
+            chatBox.appendChild(messageDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function handleSend() {
+            const text = userInput.value.trim();
+            if (text === '') return;
+
+            // 1. Add user message
+            appendMessage(text, 'user');
+            userInput.value = '';
+
+            // 2. Show typing indicator
+            typingIndicator.style.display = 'block';
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // 3. Simulate AI thinking time (between 500ms and 1500ms)
+            const thinkingTime = Math.floor(Math.random() * 1000) + 500;
+            
+            setTimeout(() => {
+                typingIndicator.style.display = 'none';
+                const aiResponse = generatePiPu();
+                appendMessage(aiResponse, 'bot');
+            }, thinkingTime);
+        }
+
+        // Event Listeners
+        sendBtn.addEventListener('click', handleSend);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                handleSend();
+            }
+        });
+    </script>
+</body>
+</html>
